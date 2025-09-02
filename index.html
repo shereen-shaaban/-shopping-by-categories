@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GroceryGo - Shopping List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #FFFFFF;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        h1 {
+            color: #FF6347;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #777;
+            font-size: 1.1rem;
+        }
+        
+        .add-item-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .add-item-form input, .add-item-form select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .add-item-form input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .add-item-form select {
+            min-width: 120px;
+        }
+        
+        .add-item-form button {
+            padding: 12px 20px;
+            background: #FF6347;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .add-item-form button:hover {
+            background: #e5533d;
+        }
+        
+        .category {
+            margin-bottom: 30px;
+        }
+        
+        .category-header {
+            background: #FF6347;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .category-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        
+        .item-count {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .items-list {
+            list-style: none;
+        }
+        
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-checkbox {
+            margin-right: 15px;
+        }
+        
+        .item-checkbox input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .item-name {
+            flex: 1;
+            font-size: 16px;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .item-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #777;
+            padding: 5px;
+        }
+        
+        .item-actions button:hover {
+            color: #FF6347;
+        }
+        
+        .completed .item-name {
+            text-decoration: line-through;
+            color: #4CAF50;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 600px) {
+            .add-item-form {
+                flex-direction: column;
+            }
+            
+            .add-item-form input[type="text"],
+            .add-item-form select,
+            .add-item-form button {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>GroceryGo</h1>
+        <p class="subtitle">Organize your shopping by categories</p>
+    </header>
+    
+    <div class="add-item-form">
+        <input type="text" id="new-item-input" placeholder="Add a new item...">
+        <select id="category-select">
+            <option value="produce">Produce</option>
+            <option value="dairy">Dairy</option>
+            <option value="meat">Meat</option>
+            <option value="bakery">Bakery</option>
+            <option value="household">Household</option>
+            <option value="frozen">Frozen</option>
+        </select>
+        <button id="add-item-btn">Add Item</button>
+    </div>
+    
+    <div class="categories-container">
+        <!-- Produce Category -->
+        <div class="category" id="produce-category">
+            <div class="category-header">
+                <span class="category-title">Produce</span>
+                <span class="item-count">0 items</span>
+            </div>
+            <ul class="items-list">
+                <li class="empty-state">
+                    <i class="fas fa-apple-alt"></i>
+                    <p>No produce items yet</p>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Dairy Category -->
+        <div class="category" id="dairy-category">
+            <div class="category-header">
+                <span class="category-title">Dairy</span>
+                <span class="item-count">0 items</span>
+            </div>
+            <ul class="items-list">
+                <li class="empty-state">
+                    <i class="fas fa-cheese"></i>
+                    <p>No dairy items yet</p>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Meat Category -->
+        <div class="category" id="meat-category">
+            <div class="category-header">
+                <span class="category-title">Meat</span>
+                <span class="item-count">0 items</span>
+            </div>
+            <ul class="items-list">
+                <li class="empty-state">
+                    <i class="fas fa-drumstick-bite"></i>
+                    <p>No meat items yet</p>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Household Category -->
+        <div class="category" id="household-category">
+            <div class="category-header">
+                <span class="category-title">Household</span>
+                <span class="item-count">0 items</span>
+            </div>
+            <ul class="items-list">
+                <li class="empty-state">
+                    <i class="fas fa-pump-soap"></i>
+                    <p>No household items yet</p>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addItemBtn = document.getElementById('add-item-btn');
+            const newItemInput = document.getElementById('new-item-input');
+            const categorySelect = document.getElementById('category-select');
+            
+            // Sample initial items
+            const initialItems = [
+                { name: 'Apples', category: 'produce', completed: false },
+                { name: 'Milk', category: 'dairy', completed: true },
+                { name: 'Chicken Breast', category: 'meat', completed: false },
+                { name: 'Dish Soap', category: 'household', completed: false }
+            ];
+            
+            // Initialize with sample items
+            initialItems.forEach(item => {
+                addItemToCategory(item.name, item.category, item.completed);
+            });
+            
+            // Add new item
+            addItemBtn.addEventListener('click', function() {
+                const itemName = newItemInput.value.trim();
+                const category = categorySelect.value;
+                
+                if (itemName) {
+                    addItemToCategory(itemName, category, false);
+                    newItemInput.value = '';
+                    newItemInput.focus();
+                }
+            });
+            
+            // Also allow adding items with Enter key
+            newItemInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addItemBtn.click();
+                }
+            });
+            
+            function addItemToCategory(name, category, completed) {
+                const categoryElement = document.getElementById(`${category}-category`);
+                const itemsList = categoryElement.querySelector('.items-list');
+                const emptyState = categoryElement.querySelector('.empty-state');
+                
+                // Remove empty state if it exists
+                if (emptyState) {
+                    emptyState.remove();
+                }
+                
+                // Create new item element
+                const itemElement = document.createElement('li');
+                itemElement.className = `item ${completed ? 'completed' : ''}`;
+                itemElement.innerHTML = `
+                    <div class="item-checkbox">
+                        <input type="checkbox" ${completed ? 'checked' : ''}>
+                    </div>
+                    <span class="item-name">${name}</span>
+                    <div class="item-actions">
+                        <button class="edit-btn"><i class="fas fa-edit"></i></button>
+                        <button class="delete-btn"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                
+                // Add to the top of the list
+                itemsList.insertBefore(itemElement, itemsList.firstChild);
+                
+                // Add event listeners
+                const checkbox = itemElement.querySelector('input[type="checkbox"]');
+                const editBtn = itemElement.querySelector('.edit-btn');
+                const deleteBtn = itemElement.querySelector('.delete-btn');
+                
+                checkbox.addEventListener('change', function() {
+                    itemElement.classList.toggle('completed');
+                    updateItemCount(category);
+                });
+                
+                editBtn.addEventListener('click', function() {
+                    const newName = prompt('Edit item name:', name);
+                    if (newName !== null && newName.trim() !== '') {
+                        itemElement.querySelector('.item-name').textContent = newName.trim();
+                    }
+                });
+                
+                deleteBtn.addEventListener('click', function() {
+                    itemElement.remove();
+                    updateItemCount(category);
+                    
+                    // If no items left, show empty state
+                    if (itemsList.children.length === 0) {
+                        const emptyState = document.createElement('li');
+                        emptyState.className = 'empty-state';
+                        emptyState.innerHTML = `
+                            <i class="fas ${getCategoryIcon(category)}"></i>
+                            <p>No ${category} items yet</p>
+                        `;
+                        itemsList.appendChild(emptyState);
+                    }
+                });
+                
+                // Update item count
+                updateItemCount(category);
+            }
+            
+            function updateItemCount(category) {
+                const categoryElement = document.getElementById(`${category}-category`);
+                const itemsList = categoryElement.querySelector('.items-list');
+                const itemCount = categoryElement.querySelector('.item-count');
+                const items = itemsList.querySelectorAll('.item:not(.empty-state)');
+                
+                let completedCount = 0;
+                items.forEach(item => {
+                    if (item.classList.contains('completed')) {
+                        completedCount++;
+                    }
+                });
+                
+                itemCount.textContent = `${completedCount}/${items.length} items`;
+            }
+            
+            function getCategoryIcon(category) {
+                const icons = {
+                    'produce': 'fa-apple-alt',
+                    'dairy': 'fa-cheese',
+                    'meat': 'fa-drumstick-bite',
+                    'bakery': 'fa-bread-slice',
+                    'household': 'fa-pump-soap',
+                    'frozen': 'fa-icicles'
+                };
+                return icons[category] || 'fa-shopping-basket';
+            }
+        });
+    </script>
+</body>
+</html>
